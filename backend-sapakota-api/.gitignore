@@ -22,3 +22,5 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+# Kredensial Firebase — jangan pernah di-commit
+storage/app/private/firebase-credentials.json
