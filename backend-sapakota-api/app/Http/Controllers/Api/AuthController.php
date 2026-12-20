@@ -12,15 +12,13 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
-    public function __construct(
-        private readonly FirebaseService $firebase,
-    ) {}
+    
 
     /**
      * POST /api/auth/firebase
      * Tukar ID token Firebase dengan token Sanctum.
      */
-    public function firebaseLogin(Request $request): JsonResponse
+        public function firebaseLogin(Request $request, FirebaseService $firebase): JsonResponse
     {
         // 1. Validasi input
         $validated = $request->validate([
@@ -29,7 +27,7 @@ class AuthController extends Controller
         ]);
 
         // 2. Verifikasi token ke Firebase
-        $firebaseUser = $this->firebase->verifyIdToken($validated['id_token']);
+                $firebaseUser = $firebase->verifyIdToken($validated['id_token']);
 
         if (! $firebaseUser) {
             return response()->json([
