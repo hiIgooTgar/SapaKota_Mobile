@@ -11,6 +11,8 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -26,6 +28,7 @@ class InstansiController extends Controller
 
             $validated = validator($request->all(), [
                 'search' => ['nullable', 'string', 'max:255'],
+                'status' => ['nullable', Rule::in(['aktif', 'nonaktif'])],
                 'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
             ], $this->pesanValidasi(), $this->namaAtribut())->validate();
 
@@ -44,12 +47,19 @@ class InstansiController extends Controller
                 }
             }
 
+            if (! empty($validated['status'])) {
+                $query->where('status', $validated['status']);
+            }
+
             if (! empty($validated['search'])) {
                 $search = trim((string) $validated['search']);
                 $query->where(function (Builder $q) use ($search) {
                     $q->where('nama_instansi', 'like', '%' . $search . '%')
                         ->orWhere('kode', 'like', '%' . $search . '%')
-                        ->orWhere('kontak', 'like', '%' . $search . '%');
+                        ->orWhere('deskripsi', 'like', '%' . $search . '%')
+                        ->orWhere('kontak', 'like', '%' . $search . '%')
+                        ->orWhere('email', 'like', '%' . $search . '%')
+                        ->orWhere('alamat', 'like', '%' . $search . '%');
                 });
             }
 
@@ -77,6 +87,8 @@ class InstansiController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $logoBaru = null;
+
         try {
             $actor = $request->user();
             if (! $actor || ! $actor->isAdmin()) {
@@ -86,21 +98,39 @@ class InstansiController extends Controller
             $normalized = [
                 'nama_instansi' => $this->trimNullable($request->input('nama_instansi')),
                 'kode' => $this->normalisasiKode($request->input('kode')),
+                'deskripsi' => $this->trimNullable($request->input('deskripsi')),
                 'kontak' => $this->trimNullable($request->input('kontak')),
+                'email' => $this->normalisasiEmail($request->input('email')),
+                'alamat' => $this->trimNullable($request->input('alamat')),
+                'status' => $this->trimNullable($request->input('status')) ?? 'aktif',
+                'logo' => $request->file('logo'),
             ];
 
             $validated = validator($normalized, [
                 'nama_instansi' => ['required', 'string', 'min:3', 'max:255'],
                 'kode' => ['required', 'string', 'min:2', 'max:32', 'regex:/^[A-Z0-9_-]+$/', Rule::unique('instansi', 'kode')],
+                'deskripsi' => ['nullable', 'string', 'max:255'],
                 'kontak' => ['nullable', 'string', 'max:64'],
+                'email' => ['nullable', 'string', 'email', 'max:255'],
+                'alamat' => ['nullable', 'string', 'max:255'],
+                'status' => ['required', Rule::in(['aktif', 'nonaktif'])],
+                'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             ], $this->pesanValidasi(), $this->namaAtribut())->validate();
 
-            $instansi = DB::transaction(function () use ($validated) {
+            if ($request->hasFile('logo')) {
+                $logoBaru = $this->simpanLogo($request, $validated['kode']);
+            }
+
+            $instansi = DB::transaction(function () use ($validated, $logoBaru) {
                 return Instansi::create([
                     'nama_instansi' => $validated['nama_instansi'],
                     'kode' => $validated['kode'],
+                    'deskripsi' => $validated['deskripsi'],
                     'kontak' => $validated['kontak'],
-                    'created_at' => now(),
+                    'email' => $validated['email'],
+                    'alamat' => $validated['alamat'],
+                    'logo' => $logoBaru,
+                    'status' => $validated['status'],
                 ]);
             });
 
@@ -112,9 +142,14 @@ class InstansiController extends Controller
                 'data' => $this->formatInstansi($instansi, includeCounts: true),
             ], 201);
         } catch (ValidationException $e) {
+            $this->hapusLogoJikaAda($logoBaru);
             return $this->responValidasiGagal($e);
         } catch (QueryException $e) {
+            $this->hapusLogoJikaAda($logoBaru);
             return $this->tanganiQueryException($e, 'Gagal menyimpan data instansi ke basis data.');
+        } catch (\Throwable $e) {
+            $this->hapusLogoJikaAda($logoBaru);
+            throw $e;
         }
     }
 
@@ -149,6 +184,8 @@ class InstansiController extends Controller
 
     public function update(Request $request, int $id): JsonResponse
     {
+        $logoBaru = null;
+
         try {
             $actor = $request->user();
             if (! $actor || ! $actor->isAdmin()) {
@@ -158,21 +195,14 @@ class InstansiController extends Controller
             $instansi = $this->cariInstansiAtauGagal($id);
 
             $payload = [];
+            $rules = [];
+
             if ($request->has('nama_instansi')) {
                 $payload['nama_instansi'] = $this->trimNullable($request->input('nama_instansi'));
+                $rules['nama_instansi'] = ['required', 'string', 'min:3', 'max:255'];
             }
             if ($request->has('kode')) {
                 $payload['kode'] = $this->normalisasiKode($request->input('kode'));
-            }
-            if ($request->has('kontak')) {
-                $payload['kontak'] = $this->trimNullable($request->input('kontak'));
-            }
-
-            $rules = [];
-            if (array_key_exists('nama_instansi', $payload)) {
-                $rules['nama_instansi'] = ['required', 'string', 'min:3', 'max:255'];
-            }
-            if (array_key_exists('kode', $payload)) {
                 $rules['kode'] = [
                     'required',
                     'string',
@@ -182,8 +212,29 @@ class InstansiController extends Controller
                     Rule::unique('instansi', 'kode')->ignore($instansi->id_instansi, 'id_instansi'),
                 ];
             }
-            if (array_key_exists('kontak', $payload)) {
+            if ($request->has('deskripsi')) {
+                $payload['deskripsi'] = $this->trimNullable($request->input('deskripsi'));
+                $rules['deskripsi'] = ['nullable', 'string', 'max:255'];
+            }
+            if ($request->has('kontak')) {
+                $payload['kontak'] = $this->trimNullable($request->input('kontak'));
                 $rules['kontak'] = ['nullable', 'string', 'max:64'];
+            }
+            if ($request->has('email')) {
+                $payload['email'] = $this->normalisasiEmail($request->input('email'));
+                $rules['email'] = ['nullable', 'string', 'email', 'max:255'];
+            }
+            if ($request->has('alamat')) {
+                $payload['alamat'] = $this->trimNullable($request->input('alamat'));
+                $rules['alamat'] = ['nullable', 'string', 'max:255'];
+            }
+            if ($request->has('status')) {
+                $payload['status'] = $this->trimNullable($request->input('status'));
+                $rules['status'] = ['required', Rule::in(['aktif', 'nonaktif'])];
+            }
+            if ($request->hasFile('logo')) {
+                $payload['logo'] = $request->file('logo');
+                $rules['logo'] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'];
             }
 
             if (empty($rules)) {
@@ -195,9 +246,21 @@ class InstansiController extends Controller
 
             $validated = validator($payload, $rules, $this->pesanValidasi(), $this->namaAtribut())->validate();
 
+            $logoLama = $instansi->logo;
+            $kodeTarget = $validated['kode'] ?? $instansi->kode;
+
+            if ($request->hasFile('logo')) {
+                $logoBaru = $this->simpanLogo($request, $kodeTarget);
+                $validated['logo'] = $logoBaru;
+            }
+
             DB::transaction(function () use ($instansi, $validated) {
                 $instansi->update($validated);
             });
+
+            if ($logoBaru) {
+                $this->hapusLogoJikaAda($logoLama);
+            }
 
             $instansi->loadCount(['users', 'kategoriLaporan']);
 
@@ -207,14 +270,20 @@ class InstansiController extends Controller
                 'data' => $this->formatInstansi($instansi, includeCounts: true),
             ], 200);
         } catch (ModelNotFoundException) {
+            $this->hapusLogoJikaAda($logoBaru);
             return response()->json([
                 'success' => false,
                 'message' => 'Data instansi tidak ditemukan.',
             ], 404);
         } catch (ValidationException $e) {
+            $this->hapusLogoJikaAda($logoBaru);
             return $this->responValidasiGagal($e);
         } catch (QueryException $e) {
+            $this->hapusLogoJikaAda($logoBaru);
             return $this->tanganiQueryException($e, 'Gagal memperbarui data instansi pada basis data.');
+        } catch (\Throwable $e) {
+            $this->hapusLogoJikaAda($logoBaru);
+            throw $e;
         }
     }
 
@@ -236,9 +305,13 @@ class InstansiController extends Controller
                 ], 409);
             }
 
+            $logoLama = $instansi->logo;
+
             DB::transaction(function () use ($instansi) {
                 $instansi->delete();
             });
+
+            $this->hapusLogoJikaAda($logoLama);
 
             return response()->json([
                 'success' => true,
@@ -251,6 +324,23 @@ class InstansiController extends Controller
             ], 404);
         } catch (QueryException $e) {
             return $this->tanganiQueryException($e, 'Gagal menghapus data instansi dari basis data.');
+        }
+    }
+
+    private function simpanLogo(Request $request, string $kode): string
+    {
+        $file = $request->file('logo');
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $safeKode = preg_replace('/[^A-Z0-9_-]/', '', strtoupper($kode)) ?: 'INSTANSI';
+        $filename = 'logo_' . $safeKode . '_' . Str::random(12) . '.' . $ext;
+
+        return $file->storeAs("instansi/{$safeKode}", $filename, 'public');
+    }
+
+    private function hapusLogoJikaAda(?string $path): void
+    {
+        if (! empty($path) && Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
         }
     }
 
@@ -292,14 +382,27 @@ class InstansiController extends Controller
         return $trimmed === null ? null : strtoupper($trimmed);
     }
 
+    private function normalisasiEmail(mixed $value): ?string
+    {
+        $trimmed = $this->trimNullable($value);
+        return $trimmed === null ? null : strtolower($trimmed);
+    }
+
     private function formatInstansi(Instansi $instansi, bool $includeCounts = false): array
     {
         $data = [
             'id_instansi' => $instansi->id_instansi,
             'nama_instansi' => $instansi->nama_instansi,
             'kode' => $instansi->kode,
+            'deskripsi' => $instansi->deskripsi,
             'kontak' => $instansi->kontak,
+            'email' => $instansi->email,
+            'alamat' => $instansi->alamat,
+            'logo' => $instansi->logo,
+            'logo_url' => $instansi->resolveLogoUrl(),
+            'status' => $instansi->status,
             'created_at' => optional($instansi->created_at)->toIso8601String(),
+            'updated_at' => optional($instansi->updated_at)->toIso8601String(),
         ];
 
         if ($includeCounts) {
@@ -315,7 +418,12 @@ class InstansiController extends Controller
         return [
             'nama_instansi' => 'nama instansi',
             'kode' => 'kode instansi',
+            'deskripsi' => 'deskripsi instansi',
             'kontak' => 'informasi kontak instansi',
+            'email' => 'alamat email instansi',
+            'alamat' => 'alamat instansi',
+            'logo' => 'logo instansi',
+            'status' => 'status instansi',
             'search' => 'kata kunci pencarian',
             'per_page' => 'jumlah data per halaman',
         ];
@@ -326,6 +434,7 @@ class InstansiController extends Controller
         return [
             'required' => 'Kolom :attribute wajib diisi.',
             'string' => 'Kolom :attribute harus berupa teks.',
+            'email' => 'Kolom :attribute harus memenuhi format alamat email yang sah.',
             'integer' => 'Kolom :attribute harus berupa bilangan bulat.',
             'min.string' => 'Kolom :attribute sekurang-kurangnya terdiri atas :min karakter.',
             'max.string' => 'Kolom :attribute paling banyak terdiri atas :max karakter.',
@@ -333,6 +442,9 @@ class InstansiController extends Controller
             'max.numeric' => 'Nilai kolom :attribute paling banyak :max.',
             'unique' => 'Nilai kolom :attribute telah terdaftar dan tidak diperkenankan ganda.',
             'regex' => 'Format penulisan kolom :attribute hanya diperkenankan memuat huruf kapital, angka, tanda hubung, atau garis bawah.',
+            'image' => 'Input :attribute harus berupa berkas gambar yang sah.',
+            'mimes' => 'Format :attribute harus berupa JPG, JPEG, PNG, atau WEBP.',
+            'status.in' => 'Status instansi harus bernilai aktif atau nonaktif.',
         ];
     }
 
