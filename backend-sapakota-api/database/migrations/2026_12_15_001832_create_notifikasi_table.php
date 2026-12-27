@@ -15,9 +15,12 @@ return new class extends Migration
             $table->increments('id_notifikasi');
             $table->unsignedInteger('id_user');
             $table->unsignedInteger('id_laporan')->nullable();
-            $table->string('judul', 120);
+            $table->enum('tipe', ['status', 'penugasan', 'pengumuman', 'sistem'])->default('sistem');
+            $table->string('judul');
             $table->text('isi');
+            $table->json('data')->nullable();
             $table->boolean('sudah_dibaca')->default(false);
+            $table->timestamp('dibaca_at')->nullable();
             $table->timestamp('created_at')->useCurrent();
 
             $table->foreign('id_user')
@@ -29,6 +32,8 @@ return new class extends Migration
                 ->references('id_laporan')
                 ->on('laporan')
                 ->nullOnDelete();
+
+            $table->index(['id_user', 'sudah_dibaca']);
         });
     }
 

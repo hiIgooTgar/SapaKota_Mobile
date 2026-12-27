@@ -7,6 +7,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,13 +45,14 @@ class ApiExceptionHandler
             }
 
             $message = trim($e->getMessage());
+            if ($message === '' || strtolower($message) === 'this action is unauthorized.') {
+                $message = 'Akses ditolak. Anda tidak memiliki kewenangan untuk mengakses sumber daya ini.';
+            }
 
             return response()->json([
                 'success' => false,
                 'error_code' => 'FORBIDDEN',
-                'message' => $message !== ''
-                    ? $message
-                    : 'Akses ditolak. Anda tidak memiliki kewenangan untuk mengakses sumber daya ini.',
+                'message' => $message,
             ], Response::HTTP_FORBIDDEN);
         });
 
@@ -98,6 +100,18 @@ class ApiExceptionHandler
             ], Response::HTTP_METHOD_NOT_ALLOWED);
         });
 
+        $exceptions->render(function (PostTooLargeException $e, Request $request): ?JsonResponse {
+            if (! self::isApiRequest($request)) {
+                return null;
+            }
+
+            return response()->json([
+                'success' => false,
+                'error_code' => 'PAYLOAD_TOO_LARGE',
+                'message' => 'Ukuran berkas atau data yang dikirim melampaui batas maksimal peladen.',
+            ], Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
+        });
+
         $exceptions->render(function (ValidationException $e, Request $request): ?JsonResponse {
             if (! self::isApiRequest($request)) {
                 return null;
@@ -116,14 +130,15 @@ class ApiExceptionHandler
                 return null;
             }
 
-            $retryAfter = $e->getHeaders()['Retry-After'] ?? null;
+            $headers = $e->getHeaders();
+            $retryAfter = $headers['Retry-After'] ?? null;
 
             return response()->json([
                 'success' => false,
                 'error_code' => 'TOO_MANY_REQUESTS',
                 'message' => 'Batas frekuensi permintaan telah terlampaui. Silakan coba kembali beberapa saat lagi.',
                 'retry_after_seconds' => $retryAfter !== null ? (int) $retryAfter : null,
-            ], Response::HTTP_TOO_MANY_REQUESTS);
+            ], Response::HTTP_TOO_MANY_REQUESTS, $headers);
         });
 
         $exceptions->render(function (QueryException $e, Request $request): ?JsonResponse {
@@ -146,11 +161,21 @@ class ApiExceptionHandler
                 ], Response::HTTP_CONFLICT);
             }
 
-            return response()->json([
+            $payload = [
                 'success' => false,
                 'error_code' => 'DATABASE_ERROR',
                 'message' => 'Terjadi gangguan pada pemrosesan basis data. Silakan hubungi administrator.',
-            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+            ];
+
+            if (config('app.debug')) {
+                $payload['debug'] = [
+                    'exception' => $e::class,
+                    'sql_state' => $sqlState,
+                    'detail' => $e->getMessage(),
+                ];
+            }
+
+            return response()->json($payload, Response::HTTP_INTERNAL_SERVER_ERROR);
         });
 
         $exceptions->render(function (HttpExceptionInterface $e, Request $request): ?JsonResponse {
@@ -163,8 +188,13 @@ class ApiExceptionHandler
 
             if ($message === '') {
                 $message = match ($status) {
+                    Response::HTTP_UNAUTHORIZED => 'Autentikasi diperlukan. Silakan masuk terlebih dahulu.',
+                    Response::HTTP_FORBIDDEN => 'Akses ditolak. Anda tidak memiliki kewenangan untuk tindakan ini.',
+                    Response::HTTP_NOT_FOUND => 'Sumber daya yang diminta tidak ditemukan.',
                     Response::HTTP_REQUEST_TIMEOUT => 'Waktu permintaan telah habis. Silakan coba kembali.',
+                    Response::HTTP_REQUEST_ENTITY_TOO_LARGE => 'Ukuran permintaan atau berkas melampaui batas maksimal.',
                     Response::HTTP_UNSUPPORTED_MEDIA_TYPE => 'Format media permintaan tidak didukung.',
+                    Response::HTTP_TOO_MANY_REQUESTS => 'Terlalu banyak permintaan. Silakan coba kembali beberapa saat lagi.',
                     Response::HTTP_SERVICE_UNAVAILABLE => 'Layanan sedang dalam pemeliharaan. Silakan coba kembali.',
                     default => 'Permintaan tidak dapat diproses oleh peladen.',
                 };
@@ -174,7 +204,7 @@ class ApiExceptionHandler
                 'success' => false,
                 'error_code' => 'HTTP_ERROR',
                 'message' => $message,
-            ], $status);
+            ], $status, $e->getHeaders());
         });
 
         $exceptions->render(function (Throwable $e, Request $request): ?JsonResponse {
@@ -201,6 +231,6 @@ class ApiExceptionHandler
 
     private static function isApiRequest(Request $request): bool
     {
-        return $request->is('api/*') || $request->expectsJson();
+        return $request->is('api') || $request->is('api/*') || $request->expectsJson();
     }
 }

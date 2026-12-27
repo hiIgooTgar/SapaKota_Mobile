@@ -14,9 +14,14 @@ return new class extends Migration
         Schema::create('instansi', function (Blueprint $table) {
             $table->increments('id_instansi');
             $table->string('nama_instansi');
-            $table->string('kode', 32)->unique();
-            $table->string('kontak', 64)->nullable();
-            $table->timestamp('created_at')->useCurrent();
+            $table->string('kode')->unique();
+            $table->string('deskripsi')->nullable();
+            $table->string('kontak')->nullable();
+            $table->string('email')->nullable();
+            $table->string('alamat')->nullable();
+            $table->string('logo')->nullable();
+            $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
+            $table->timestamps();;
         });
     }
 

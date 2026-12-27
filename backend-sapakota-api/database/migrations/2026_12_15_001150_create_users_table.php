@@ -13,18 +13,24 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->increments('id_user');
-            $table->string('firebase_uid', 128)->nullable()->unique();
+            $table->string('firebase_uid')->nullable()->unique();
             $table->unsignedInteger('id_instansi')->nullable();
-            $table->string('nama_lengkap', 100);
-            $table->string('email', 100)->unique();
+            $table->string('nama_lengkap');
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
             $table->string('password')->nullable();
+            $table->enum('jenis_kelamin', ['laki-laki', 'perempuan', 'anonim'])->default('anonim');
+            $table->string('provinsi')->nullable();
+            $table->string('kabupaten')->nullable();
+            $table->string('kecamatan')->nullable();
+            $table->string('kelurahan')->nullable();
+            $table->string('alamat')->nullable();
             $table->string('no_hp', 20)->nullable();
-            $table->string('kelurahan', 60)->nullable();
-            $table->char('rt_rw', 4)->nullable();
             $table->enum('role', ['warga', 'petugas', 'admin'])->default('warga');
             $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
-            $table->string('foto_profil', 255)->nullable();
-            $table->string('fcm_token', 255)->nullable();
+            $table->string('foto_profil')->nullable();
+            $table->tinyInteger('is_verified')->default(0);
+            $table->string('fcm_token')->nullable();
             $table->timestamps();
 
             $table->foreign('id_instansi')

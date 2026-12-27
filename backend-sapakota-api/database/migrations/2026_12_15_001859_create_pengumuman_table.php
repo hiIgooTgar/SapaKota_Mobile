@@ -14,17 +14,22 @@ return new class extends Migration
         Schema::create('pengumuman', function (Blueprint $table) {
             $table->increments('id_pengumuman');
             $table->unsignedInteger('id_user');
-            $table->string('judul', 200);
+            $table->string('judul');
+            $table->string('slug')->nullable()->unique();
+            $table->string('ringkasan')->nullable();
             $table->text('isi');
-            $table->string('gambar', 255)->nullable();
+            $table->string('gambar')->nullable();
             $table->enum('status_publikasi', ['draft', 'publish', 'arsip'])->default('draft');
             $table->date('tgl_terbit')->nullable();
             $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->nullable();
 
             $table->foreign('id_user')
                 ->references('id_user')
                 ->on('users')
                 ->restrictOnDelete();
+
+            $table->index(['status_publikasi', 'tgl_terbit']);
         });
     }
 

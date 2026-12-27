@@ -14,15 +14,19 @@ return new class extends Migration
         Schema::create('kategori_laporan', function (Blueprint $table) {
             $table->increments('id_kategori');
             $table->unsignedInteger('id_instansi');
-            $table->string('nama_kategori', 80);
+            $table->string('nama_kategori');
+            $table->string('slug')->nullable()->unique();
             $table->text('deskripsi')->nullable();
-            $table->string('ai_label', 40)->nullable();
-            $table->string('ikon', 40)->nullable();
+            $table->string('ai_label')->nullable();
+            $table->string('ikon')->nullable();
+            $table->enum('prioritas_default', ['rendah', 'sedang', 'tinggi', 'darurat'])->default('sedang');
+            $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
+            $table->timestamps();
 
             $table->foreign('id_instansi')
                 ->references('id_instansi')
                 ->on('instansi')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
         });
     }
 

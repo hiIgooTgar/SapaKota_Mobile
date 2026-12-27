@@ -13,6 +13,13 @@ class EnsureRole
      *
      * @param  Closure(Request): (Response)  $next
      */
+
+    private const VALID_ROLES = [
+        'admin',
+        'petugas',
+        'warga',
+    ];
+
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
@@ -25,7 +32,8 @@ class EnsureRole
             ], Response::HTTP_UNAUTHORIZED);
         }
 
-        if ($user->status !== 'aktif') {
+        $status = strtolower(trim((string) ($user->status ?? '')));
+        if ($status !== 'aktif') {
             return response()->json([
                 'success' => false,
                 'error_code' => 'ACCOUNT_INACTIVE',
@@ -36,14 +44,26 @@ class EnsureRole
         $allowedRoles = [];
         foreach ($roles as $role) {
             foreach (explode(',', $role) as $item) {
-                $trimmed = trim($item);
-                if ($trimmed !== '') {
-                    $allowedRoles[] = $trimmed;
+                $normalized = strtolower(trim($item));
+                if ($normalized !== '' && in_array($normalized, self::VALID_ROLES, true)) {
+                    $allowedRoles[] = $normalized;
                 }
             }
         }
 
-        if (! in_array($user->role, $allowedRoles, true)) {
+        $allowedRoles = array_values(array_unique($allowedRoles));
+
+        if (empty($allowedRoles)) {
+            return response()->json([
+                'success' => false,
+                'error_code' => 'ROLE_FORBIDDEN',
+                'message' => 'Konfigurasi peran pada endpoint ini tidak sah.',
+            ], Response::HTTP_FORBIDDEN);
+        }
+
+        $userRole = strtolower(trim((string) ($user->role ?? '')));
+
+        if (! in_array($userRole, self::VALID_ROLES, true) || ! in_array($userRole, $allowedRoles, true)) {
             return response()->json([
                 'success' => false,
                 'error_code' => 'ROLE_FORBIDDEN',

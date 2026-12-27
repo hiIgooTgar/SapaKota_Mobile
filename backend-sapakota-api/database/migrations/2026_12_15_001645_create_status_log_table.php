@@ -16,9 +16,10 @@ return new class extends Migration
             $table->unsignedInteger('id_laporan');
             $table->unsignedInteger('id_pengubah')->nullable();
             $table->enum('sumber_perubahan', ['admin', 'petugas', 'system']);
-            $table->string('status_lama', 20)->nullable();
-            $table->string('status_baru', 20);
+            $table->string('status_lama')->nullable();
+            $table->string('status_baru');
             $table->text('catatan')->nullable();
+            $table->json('metadata')->nullable();
             $table->timestamp('created_at')->useCurrent();
 
             $table->foreign('id_laporan')
@@ -30,6 +31,8 @@ return new class extends Migration
                 ->references('id_user')
                 ->on('users')
                 ->nullOnDelete();
+
+            $table->index(['id_laporan', 'created_at']);
         });
     }
 

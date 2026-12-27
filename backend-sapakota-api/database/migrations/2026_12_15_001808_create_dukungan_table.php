@@ -28,6 +28,7 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             $table->unique(['id_laporan', 'id_user']);
+            $table->index('id_laporan');
         });
     }
 

@@ -13,21 +13,25 @@ return new class extends Migration
     {
         Schema::create('laporan', function (Blueprint $table) {
             $table->increments('id_laporan');
-            $table->char('client_uuid', 36)->unique();
+            $table->string('client_uuid')->unique();
+            $table->string('kode_laporan')->nullable()->unique();
             $table->unsignedInteger('id_user');
             $table->unsignedInteger('id_kategori');
             $table->unsignedInteger('id_laporan_induk')->nullable();
-            $table->string('judul', 150);
+            $table->string('judul');
             $table->text('deskripsi');
             $table->decimal('latitude', 10, 7);
             $table->decimal('longitude', 10, 7);
-            $table->string('alamat_teks', 255)->nullable();
+            $table->string('alamat_teks')->nullable();
             $table->enum('status', ['menunggu', 'diverifikasi', 'diproses', 'selesai', 'ditolak'])
                 ->default('menunggu');
-            $table->string('ai_label', 40)->nullable();
+            $table->enum('prioritas', ['rendah', 'sedang', 'tinggi', 'darurat'])
+                ->default('sedang');
+            $table->string('ai_label')->nullable();
             $table->decimal('ai_confidence', 4, 3)->nullable();
             $table->boolean('ai_dikoreksi')->default(false);
-            $table->string('ai_label_koreksi', 40)->nullable();
+            $table->string('ai_label_koreksi')->nullable();
+            $table->text('alasan_penolakan')->nullable();
             $table->timestamps();
             $table->timestamp('verified_at')->nullable();
             $table->timestamp('completed_at')->nullable();
@@ -50,6 +54,7 @@ return new class extends Migration
 
             $table->index(['status', 'id_kategori']);
             $table->index(['latitude', 'longitude']);
+            $table->index('id_laporan_induk');
         });
     }
 
