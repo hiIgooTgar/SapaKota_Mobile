@@ -5,6 +5,7 @@ use App\Http\Controllers\API\ProfileController;
 
 use App\Http\Controllers\API\Admin\InstansiController;
 use App\Http\Controllers\API\Admin\KategoriLaporanController;
+use App\Http\Controllers\API\Admin\UserController;
 
 use App\Http\Controllers\API\Warga\InstansiController as WargaInstansiController;
 
@@ -45,6 +46,12 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::middleware('role:admin')->prefix('admin')->group(function () {
+        Route::get('/users', [UserController::class, 'index']);
+        Route::get('/users/{id}', [UserController::class, 'show'])->whereNumber('id');
+        Route::post('/users', [UserController::class, 'store']);
+        Route::match(['put', 'patch'], '/users/{id}', [UserController::class, 'update'])->whereNumber('id');
+        Route::delete('/users/{id}', [UserController::class, 'destroy'])->whereNumber('id');
+
         Route::post('/instansi', [InstansiController::class, 'store']);
         Route::match(['put', 'patch'], '/instansi/{id}', [InstansiController::class, 'update'])->whereNumber('id');
         Route::delete('/instansi/{id}', [InstansiController::class, 'destroy'])->whereNumber('id');

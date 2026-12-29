@@ -15,6 +15,7 @@ class UserResource extends JsonResource
         return [
             'id_user' => $this->id_user,
             'id_instansi' => $this->id_instansi,
+            'instansi' => $this->whenLoaded('instansi'),
             'nama_lengkap' => $this->nama_lengkap,
             'email' => $this->email,
             'jenis_kelamin' => $this->jenis_kelamin,
@@ -27,6 +28,7 @@ class UserResource extends JsonResource
             'alamat' => $this->alamat,
             'role' => $this->role,
             'status' => $this->status,
+            'is_verified' => (int) $this->is_verified,
             'foto_profil' => $this->foto_profil,
             'foto_profil_url' => $this->resolveFotoProfilUrl(),
             'profil_lengkap' => $this->isProfileComplete(),
