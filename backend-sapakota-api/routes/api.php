@@ -4,8 +4,10 @@ use App\Http\Controllers\API\AuthController;
 
 use App\Http\Controllers\API\Admin\InstansiController;
 use App\Http\Controllers\API\Admin\KategoriLaporanController;
+use App\Http\Controllers\API\Admin\PengumumanController;
 
 use App\Http\Controllers\API\Warga\InstansiController as WargaInstansiController;
+use App\Http\Controllers\API\Warga\PengumumanController as WargaPengumumanController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +38,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/kategori-laporan', [KategoriLaporanController::class, 'index']);
         Route::get('/kategori-laporan/{id}', [KategoriLaporanController::class, 'show'])->whereNumber('id');
+
+        Route::get('/pengumuman', [PengumumanController::class, 'index']);
+        Route::get('/pengumuman/{id}', [PengumumanController::class, 'show'])->whereNumber('id');
     });
 
     Route::middleware('role:admin')->prefix('admin')->group(function () {
@@ -46,11 +51,18 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/kategori-laporan', [KategoriLaporanController::class, 'store']);
         Route::match(['put', 'patch'], '/kategori-laporan/{id}', [KategoriLaporanController::class, 'update'])->whereNumber('id');
         Route::delete('/kategori-laporan/{id}', [KategoriLaporanController::class, 'destroy'])->whereNumber('id');
+
+        Route::post('/pengumuman', [PengumumanController::class, 'store']);
+        Route::match(['put', 'patch'], '/pengumuman/{id}', [PengumumanController::class, 'update'])->whereNumber('id');
+        Route::delete('/pengumuman/{id}', [PengumumanController::class, 'destroy'])->whereNumber('id');
     });
 
     Route::middleware('role:warga')->prefix('warga')->group(function () {
         Route::get('/instansi', [WargaInstansiController::class, 'index']);
         Route::get('/instansi/{id}', [WargaInstansiController::class, 'show'])->whereNumber('id');
+
+        Route::get('/pengumuman', [WargaPengumumanController::class, 'index']);
+        Route::get('/pengumuman/{id}', [WargaPengumumanController::class, 'show'])->whereNumber('id');
     });
 
     Route::fallback(function () {
