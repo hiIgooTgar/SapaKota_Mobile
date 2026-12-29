@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\API\AuthController;
+use App\Http\Controllers\API\ProfileController;
 
 use App\Http\Controllers\API\Admin\InstansiController;
 use App\Http\Controllers\API\Admin\KategoriLaporanController;
@@ -28,6 +29,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::post('/logout-all', [AuthController::class, 'logoutAll']);
+    });
+
+    Route::middleware('role:admin,petugas,warga')->group(function () {
+        Route::get('/profile', [ProfileController::class, 'show']);
+        Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update']);
     });
 
     Route::middleware('role:admin,petugas')->prefix('ops')->group(function () {
