@@ -3,11 +3,14 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -36,6 +39,7 @@ class User extends Authenticatable
         'kabupaten',
         'kecamatan',
         'kelurahan',
+        'rt_rw',
         'alamat',
         'no_hp',
         'role',
@@ -91,6 +95,27 @@ class User extends Authenticatable
     public function isWarga(): bool
     {
         return $this->role === 'warga';
+    }
+
+    public function isProfileComplete(): bool
+    {
+        return filled($this->nama_lengkap)
+            && filled($this->no_hp)
+            && filled($this->kelurahan)
+            && filled($this->rt_rw);
+    }
+
+    public function resolveFotoProfilUrl(): ?string
+    {
+        if (empty($this->foto_profil)) {
+            return null;
+        }
+
+        if (Str::startsWith($this->foto_profil, ['http://', 'https://'])) {
+            return $this->foto_profil;
+        }
+
+        return Storage::disk('public')->url($this->foto_profil);
     }
 
     public function instansi(): BelongsTo

@@ -941,6 +941,7 @@ class AuthController extends Controller
             'kabupaten' => $user->kabupaten,
             'kecamatan' => $user->kecamatan,
             'kelurahan' => $user->kelurahan,
+            'rt_rw' => $user->rt_rw,
             'alamat' => $user->alamat,
             'no_hp' => $user->no_hp,
             'role' => $user->role,
