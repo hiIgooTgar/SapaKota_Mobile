@@ -8,6 +8,7 @@ use App\Http\Controllers\API\Admin\PengumumanController;
 
 use App\Http\Controllers\API\Warga\InstansiController as WargaInstansiController;
 use App\Http\Controllers\API\Warga\PengumumanController as WargaPengumumanController;
+use App\Http\Controllers\API\Warga\KategoriLaporanController as WargaKategoriLaporanController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -63,6 +64,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/pengumuman', [WargaPengumumanController::class, 'index']);
         Route::get('/pengumuman/{id}', [WargaPengumumanController::class, 'show'])->whereNumber('id');
+        
+        Route::get('/kategori-laporan', [WargaKategoriLaporanController::class, 'index']);
+        Route::get('/kategori-laporan/{id}', [WargaKategoriLaporanController::class, 'show'])->whereNumber('id');
     });
 
     Route::fallback(function () {
