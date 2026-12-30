@@ -6,6 +6,7 @@ use App\Http\Controllers\API\Admin\InstansiController;
 use App\Http\Controllers\API\Admin\KategoriLaporanController;
 use App\Http\Controllers\API\Admin\LaporanController;
 use App\Http\Controllers\API\Admin\LampiranLaporanController;
+use App\Http\Controllers\API\Admin\NotifikasiController;
 use App\Http\Controllers\API\Admin\PengumumanController;
 
 use App\Http\Controllers\API\Main\ProfileController;
@@ -77,6 +78,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/lampiran-laporan', [LampiranLaporanController::class, 'store']);
         Route::match(['put', 'patch'], '/lampiran-laporan/{id}', [LampiranLaporanController::class, 'update'])->whereNumber('id');
 
+        Route::get('/notifikasi', [NotifikasiController::class, 'index']);
+        Route::get('/notifikasi/{id}', [NotifikasiController::class, 'show'])->whereNumber('id');
+        Route::match(['put', 'patch'], '/notifikasi/{id}', [NotifikasiController::class, 'update'])->whereNumber('id');
+
         Route::get('/pengumuman', [PengumumanController::class, 'index']);
         Route::get('/pengumuman/{id}', [PengumumanController::class, 'show'])->whereNumber('id');
     });
@@ -94,6 +99,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/reports/{id}', [LaporanController::class, 'destroy'])->whereNumber('id');
 
         Route::delete('/lampiran-laporan/{id}', [LampiranLaporanController::class, 'destroy'])->whereNumber('id');
+
+         Route::post('/notifikasi', [NotifikasiController::class, 'store']);
+        Route::delete('/notifikasi/{id}', [NotifikasiController::class, 'destroy'])->whereNumber('id');
 
         Route::post('/pengumuman', [PengumumanController::class, 'store']);
         Route::match(['put', 'patch'], '/pengumuman/{id}', [PengumumanController::class, 'update'])->whereNumber('id');
