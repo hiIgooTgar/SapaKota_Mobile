@@ -70,6 +70,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/kategori-laporan', [WargaKategoriLaporanController::class, 'index']);
         Route::get('/kategori-laporan/{id}', [WargaKategoriLaporanController::class, 'show'])->whereNumber('id');
 
+        Route::get('/reports', [WargaLaporanController::class, 'index']);
+        Route::get('/reports/{id}', [WargaLaporanController::class, 'show'])->whereNumber('id');
         Route::post('/reports', [WargaLaporanController::class, 'store']);
         Route::match(['put', 'patch'], '/reports/{id}', [WargaLaporanController::class, 'update'])->whereNumber('id');
         Route::delete('/reports/{id}', [WargaLaporanController::class, 'destroy'])->whereNumber('id');

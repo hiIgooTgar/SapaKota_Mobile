@@ -26,6 +26,11 @@ class LampiranLaporan extends Model
         'created_at',
     ];
 
+    protected $appends = [
+        'url_file',
+        'url_thumbnail',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -39,6 +44,16 @@ class LampiranLaporan extends Model
     public function laporan(): BelongsTo
     {
         return $this->belongsTo(Laporan::class, 'id_laporan', 'id_laporan');
+    }
+
+    public function getUrlFileAttribute(): ?string
+    {
+        return $this->resolveFileUrl();
+    }
+
+    public function getUrlThumbnailAttribute(): ?string
+    {
+        return $this->resolveThumbnailUrl();
     }
 
     public function resolveFileUrl(): ?string

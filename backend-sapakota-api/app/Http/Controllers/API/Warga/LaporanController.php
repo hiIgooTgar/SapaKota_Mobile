@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\Warga;
 use App\Http\Controllers\Controller;
 use App\Models\KategoriLaporan;
 use App\Models\Laporan;
+use App\Models\StatusLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -40,7 +41,7 @@ class LaporanController extends Controller
 
         $query = Laporan::query()
             ->with([
-                'pelapor:id_user,nama_lengkap,kecamatan,kelurahan,alamat',
+                'pelapor:id_user,nama_lengkap,kecamatan,kelurahan',
                 'kategori:id_kategori,id_instansi,nama_kategori,slug,ai_label,ikon,prioritas_default',
                 'kategori.instansi:id_instansi,nama_instansi,kode',
             ])
@@ -90,7 +91,7 @@ class LaporanController extends Controller
     {
         $laporan = Laporan::query()
             ->with([
-                'pelapor:id_user,nama_lengkap,kecamatan,kelurahan,alamat',
+                'pelapor:id_user,nama_lengkap,kecamatan,kelurahan',
                 'kategori:id_kategori,id_instansi,nama_kategori,slug,ai_label,ikon,prioritas_default',
                 'kategori.instansi:id_instansi,nama_instansi,kode,kontak',
                 'laporanInduk:id_laporan,kode_laporan,judul,status',
@@ -152,11 +153,21 @@ class LaporanController extends Controller
 
             $laporan->update(['kode_laporan' => $this->buatKodeLaporan($laporan)]);
 
+            StatusLog::create([
+                'id_laporan' => $laporan->id_laporan,
+                'id_pengubah' => null,
+                'sumber_perubahan' => 'system',
+                'status_lama' => null,
+                'status_baru' => 'menunggu',
+                'catatan' => 'Laporan baru berhasil diterima oleh sistem SapaKota.',
+                'created_at' => now(),
+            ]);
+
             return $laporan;
         });
 
         $laporan->load([
-            'pelapor:id_user,nama_lengkap,kecamatan,kelurahan,alamat',
+            'pelapor:id_user,nama_lengkap,kecamatan,kelurahan',
             'kategori:id_kategori,id_instansi,nama_kategori,slug,ai_label,ikon,prioritas_default',
             'kategori.instansi:id_instansi,nama_instansi,kode',
         ]);
@@ -231,7 +242,7 @@ class LaporanController extends Controller
             'success' => true,
             'message' => 'Laporan berhasil diperbarui.',
             'data' => $laporan->fresh([
-                'pelapor:id_user,nama_lengkap,kecamatan,kelurahan,alamat',
+                'pelapor:id_user,nama_lengkap,kecamatan,kelurahan',
                 'kategori:id_kategori,id_instansi,nama_kategori,slug,ai_label,ikon,prioritas_default',
             ]),
         ], Response::HTTP_OK);
