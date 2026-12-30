@@ -4,6 +4,7 @@ use App\Http\Controllers\API\AuthController;
 
 use App\Http\Controllers\API\Admin\InstansiController;
 use App\Http\Controllers\API\Admin\KategoriLaporanController;
+use App\Http\Controllers\API\Admin\LampiranLaporanController;
 use App\Http\Controllers\API\Admin\PengumumanController;
 
 use App\Http\Controllers\API\Warga\InstansiController as WargaInstansiController;
@@ -42,6 +43,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/kategori-laporan', [KategoriLaporanController::class, 'index']);
         Route::get('/kategori-laporan/{id}', [KategoriLaporanController::class, 'show'])->whereNumber('id');
 
+        Route::get('/lampiran-laporan', [LampiranLaporanController::class, 'index']);
+        Route::get('/lampiran-laporan/{id}', [LampiranLaporanController::class, 'show'])->whereNumber('id');
+        Route::post('/lampiran-laporan', [LampiranLaporanController::class, 'store']);
+        Route::match(['put', 'patch'], '/lampiran-laporan/{id}', [LampiranLaporanController::class, 'update'])->whereNumber('id');
+
         Route::get('/pengumuman', [PengumumanController::class, 'index']);
         Route::get('/pengumuman/{id}', [PengumumanController::class, 'show'])->whereNumber('id');
     });
@@ -55,6 +61,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::match(['put', 'patch'], '/kategori-laporan/{id}', [KategoriLaporanController::class, 'update'])->whereNumber('id');
         Route::delete('/kategori-laporan/{id}', [KategoriLaporanController::class, 'destroy'])->whereNumber('id');
 
+        Route::delete('/lampiran-laporan/{id}', [LampiranLaporanController::class, 'destroy'])->whereNumber('id');
+
         Route::post('/pengumuman', [PengumumanController::class, 'store']);
         Route::match(['put', 'patch'], '/pengumuman/{id}', [PengumumanController::class, 'update'])->whereNumber('id');
         Route::delete('/pengumuman/{id}', [PengumumanController::class, 'destroy'])->whereNumber('id');
@@ -66,7 +74,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/pengumuman', [WargaPengumumanController::class, 'index']);
         Route::get('/pengumuman/{id}', [WargaPengumumanController::class, 'show'])->whereNumber('id');
-        
+
         Route::get('/kategori-laporan', [WargaKategoriLaporanController::class, 'index']);
         Route::get('/kategori-laporan/{id}', [WargaKategoriLaporanController::class, 'show'])->whereNumber('id');
 
@@ -75,7 +83,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/reports', [WargaLaporanController::class, 'store']);
         Route::match(['put', 'patch'], '/reports/{id}', [WargaLaporanController::class, 'update'])->whereNumber('id');
         Route::delete('/reports/{id}', [WargaLaporanController::class, 'destroy'])->whereNumber('id');
-        
+
         Route::get('/lampiran-laporan', [WargaLampiranLaporanController::class, 'index']);
         Route::get('/lampiran-laporan/{id}', [WargaLampiranLaporanController::class, 'show'])->whereNumber('id');
         Route::post('/lampiran-laporan', [WargaLampiranLaporanController::class, 'store']);
