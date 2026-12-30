@@ -4,10 +4,17 @@ use App\Http\Controllers\API\AuthController;
 
 use App\Http\Controllers\API\Admin\InstansiController;
 use App\Http\Controllers\API\Admin\KategoriLaporanController;
+use App\Http\Controllers\API\Admin\LaporanController;
+use App\Http\Controllers\API\Admin\LampiranLaporanController;
+use App\Http\Controllers\API\Admin\PengumumanController;
 
 use App\Http\Controllers\API\Main\ProfileController;
 
 use App\Http\Controllers\API\Warga\InstansiController as WargaInstansiController;
+use App\Http\Controllers\API\Warga\PengumumanController as WargaPengumumanController;
+use App\Http\Controllers\API\Warga\KategoriLaporanController as WargaKategoriLaporanController;
+use App\Http\Controllers\API\Warga\LaporanController as WargaLaporanController;
+use App\Http\Controllers\API\Warga\LampiranLaporanController as WargaLampiranLaporanController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +52,18 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/kategori-laporan', [KategoriLaporanController::class, 'index']);
         Route::get('/kategori-laporan/{id}', [KategoriLaporanController::class, 'show'])->whereNumber('id');
+
+        Route::get('/reports', [LaporanController::class, 'index']);
+        Route::get('/reports/{id}', [LaporanController::class, 'show'])->whereNumber('id');
+        Route::match(['put', 'patch'], '/reports/{id}', [LaporanController::class, 'update'])->whereNumber('id');
+
+        Route::get('/lampiran-laporan', [LampiranLaporanController::class, 'index']);
+        Route::get('/lampiran-laporan/{id}', [LampiranLaporanController::class, 'show'])->whereNumber('id');
+        Route::post('/lampiran-laporan', [LampiranLaporanController::class, 'store']);
+        Route::match(['put', 'patch'], '/lampiran-laporan/{id}', [LampiranLaporanController::class, 'update'])->whereNumber('id');
+
+        Route::get('/pengumuman', [PengumumanController::class, 'index']);
+        Route::get('/pengumuman/{id}', [PengumumanController::class, 'show'])->whereNumber('id');
     });
 
     Route::middleware('role:admin')->prefix('admin')->group(function () {
@@ -55,11 +74,38 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/kategori-laporan', [KategoriLaporanController::class, 'store']);
         Route::match(['put', 'patch'], '/kategori-laporan/{id}', [KategoriLaporanController::class, 'update'])->whereNumber('id');
         Route::delete('/kategori-laporan/{id}', [KategoriLaporanController::class, 'destroy'])->whereNumber('id');
+
+        Route::post('/reports', [LaporanController::class, 'store']);
+        Route::delete('/reports/{id}', [LaporanController::class, 'destroy'])->whereNumber('id');
+
+        Route::delete('/lampiran-laporan/{id}', [LampiranLaporanController::class, 'destroy'])->whereNumber('id');
+
+        Route::post('/pengumuman', [PengumumanController::class, 'store']);
+        Route::match(['put', 'patch'], '/pengumuman/{id}', [PengumumanController::class, 'update'])->whereNumber('id');
+        Route::delete('/pengumuman/{id}', [PengumumanController::class, 'destroy'])->whereNumber('id');
     });
 
     Route::middleware('role:warga')->prefix('warga')->group(function () {
         Route::get('/instansi', [WargaInstansiController::class, 'index']);
         Route::get('/instansi/{id}', [WargaInstansiController::class, 'show'])->whereNumber('id');
+
+        Route::get('/pengumuman', [WargaPengumumanController::class, 'index']);
+        Route::get('/pengumuman/{id}', [WargaPengumumanController::class, 'show'])->whereNumber('id');
+
+        Route::get('/kategori-laporan', [WargaKategoriLaporanController::class, 'index']);
+        Route::get('/kategori-laporan/{id}', [WargaKategoriLaporanController::class, 'show'])->whereNumber('id');
+
+        Route::get('/reports', [WargaLaporanController::class, 'index']);
+        Route::get('/reports/{id}', [WargaLaporanController::class, 'show'])->whereNumber('id');
+        Route::post('/reports', [WargaLaporanController::class, 'store']);
+        Route::match(['put', 'patch'], '/reports/{id}', [WargaLaporanController::class, 'update'])->whereNumber('id');
+        Route::delete('/reports/{id}', [WargaLaporanController::class, 'destroy'])->whereNumber('id');
+
+        Route::get('/lampiran-laporan', [WargaLampiranLaporanController::class, 'index']);
+        Route::get('/lampiran-laporan/{id}', [WargaLampiranLaporanController::class, 'show'])->whereNumber('id');
+        Route::post('/lampiran-laporan', [WargaLampiranLaporanController::class, 'store']);
+        Route::match(['put', 'patch'], '/lampiran-laporan/{id}', [WargaLampiranLaporanController::class, 'update'])->whereNumber('id');
+        Route::delete('/lampiran-laporan/{id}', [WargaLampiranLaporanController::class, 'destroy'])->whereNumber('id');
     });
 
     Route::fallback(function () {
