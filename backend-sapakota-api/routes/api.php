@@ -5,6 +5,8 @@ use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\Admin\InstansiController;
 use App\Http\Controllers\API\Admin\KategoriLaporanController;
 
+use App\Http\Controllers\API\Main\ProfileController;
+
 use App\Http\Controllers\API\Warga\InstansiController as WargaInstansiController;
 
 use Illuminate\Http\Request;
@@ -28,6 +30,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::post('/logout-all', [AuthController::class, 'logoutAll']);
+    });
+
+    Route::prefix('profile')->group(function () {
+        Route::get('/', [ProfileController::class, 'show']);
+        Route::match(['put', 'patch', 'post'], '/', [ProfileController::class, 'update']);
+        Route::match(['put', 'patch'], '/password', [ProfileController::class, 'updatePassword']);
+        Route::match(['put', 'patch'], '/fcm-token', [ProfileController::class, 'updateFcmToken']);
     });
 
     Route::middleware('role:admin,petugas')->prefix('ops')->group(function () {
