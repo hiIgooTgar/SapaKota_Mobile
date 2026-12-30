@@ -9,6 +9,7 @@ use App\Http\Controllers\API\Admin\LampiranLaporanController;
 use App\Http\Controllers\API\Admin\PengumumanController;
 
 use App\Http\Controllers\API\Main\ProfileController;
+use App\Http\Controllers\API\Main\WilayahController;
 
 use App\Http\Controllers\API\Warga\InstansiController as WargaInstansiController;
 use App\Http\Controllers\API\Warga\PengumumanController as WargaPengumumanController;
@@ -31,6 +32,20 @@ Route::middleware('throttle:15,1')->prefix('auth')->group(function () {
     Route::post('/verify-reset-otp', [AuthController::class, 'verifyResetOtp']);
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 });
+
+Route::middleware(['auth:sanctum', 'throttle:60,1'])
+    ->prefix('wilayah')
+    ->group(function () {
+        Route::get('/provinces', [WilayahController::class, 'provinces']);
+        Route::get('/regencies/{provinceCode}', [WilayahController::class, 'regencies'])
+            ->where('provinceCode', '[A-Za-z0-9._-]+');
+        Route::get('/districts/{regencyCode}', [WilayahController::class, 'districts'])
+            ->where('regencyCode', '[A-Za-z0-9._-]+');
+        Route::get('/villages/{districtCode}', [WilayahController::class, 'villages'])
+            ->where('districtCode', '[A-Za-z0-9._-]+');
+
+        Route::post('/resolve', [WilayahController::class, 'resolve']);
+    });
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('auth')->group(function () {
