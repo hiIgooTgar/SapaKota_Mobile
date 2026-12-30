@@ -9,6 +9,7 @@ use App\Http\Controllers\API\Admin\PengumumanController;
 use App\Http\Controllers\API\Warga\InstansiController as WargaInstansiController;
 use App\Http\Controllers\API\Warga\PengumumanController as WargaPengumumanController;
 use App\Http\Controllers\API\Warga\KategoriLaporanController as WargaKategoriLaporanController;
+use App\Http\Controllers\API\Warga\LaporanController as WargaLaporanController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -67,6 +68,10 @@ Route::middleware('auth:sanctum')->group(function () {
         
         Route::get('/kategori-laporan', [WargaKategoriLaporanController::class, 'index']);
         Route::get('/kategori-laporan/{id}', [WargaKategoriLaporanController::class, 'show'])->whereNumber('id');
+
+        Route::post('/reports', [WargaLaporanController::class, 'store']);
+        Route::match(['put', 'patch'], '/reports/{id}', [WargaLaporanController::class, 'update'])->whereNumber('id');
+        Route::delete('/reports/{id}', [WargaLaporanController::class, 'destroy'])->whereNumber('id');
     });
 
     Route::fallback(function () {
