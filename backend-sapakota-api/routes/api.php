@@ -13,10 +13,11 @@ use App\Http\Controllers\API\Main\ProfileController;
 use App\Http\Controllers\API\Main\WilayahController;
 
 use App\Http\Controllers\API\Warga\InstansiController as WargaInstansiController;
-use App\Http\Controllers\API\Warga\PengumumanController as WargaPengumumanController;
 use App\Http\Controllers\API\Warga\KategoriLaporanController as WargaKategoriLaporanController;
 use App\Http\Controllers\API\Warga\LaporanController as WargaLaporanController;
 use App\Http\Controllers\API\Warga\LampiranLaporanController as WargaLampiranLaporanController;
+use App\Http\Controllers\API\Warga\NotifikasiController as WargaNotifikasiController;
+use App\Http\Controllers\API\Warga\PengumumanController as WargaPengumumanController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -129,6 +130,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/lampiran-laporan', [WargaLampiranLaporanController::class, 'store']);
         Route::match(['put', 'patch'], '/lampiran-laporan/{id}', [WargaLampiranLaporanController::class, 'update'])->whereNumber('id');
         Route::delete('/lampiran-laporan/{id}', [WargaLampiranLaporanController::class, 'destroy'])->whereNumber('id');
+
+        Route::get('/notifikasi', [WargaNotifikasiController::class, 'index']);
+        Route::patch('/notifikasi/read-all', [WargaNotifikasiController::class, 'markAllAsRead']);
+        Route::get('/notifikasi/{id}', [WargaNotifikasiController::class, 'show'])->whereNumber('id');
+        Route::match(['put', 'patch'], '/notifikasi/{id}', [WargaNotifikasiController::class, 'update'])->whereNumber('id');
+        Route::delete('/notifikasi/{id}', [WargaNotifikasiController::class, 'destroy'])->whereNumber('id');
     });
 
     Route::fallback(function () {
