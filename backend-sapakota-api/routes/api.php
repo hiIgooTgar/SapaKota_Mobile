@@ -26,6 +26,7 @@ use App\Http\Controllers\API\Warga\NotifikasiController as WargaNotifikasiContro
 use App\Http\Controllers\API\Warga\PengumumanController as WargaPengumumanController;
 use App\Http\Controllers\API\Warga\StatusLogController as WargaStatusLogController;
 use App\Http\Controllers\API\Warga\LampiranStatusLogController as WargaLampiranStatusLogController;
+use App\Http\Controllers\API\Warga\DukunganController as WargaDukunganController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -178,6 +179,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/lampiran-status-log', [WargaLampiranStatusLogController::class, 'index']);
         Route::get('/lampiran-status-log/{id}', [WargaLampiranStatusLogController::class, 'show'])->whereNumber('id');
+
+        Route::get('/dukungan', [WargaDukunganController::class, 'index']);
+        Route::get('/dukungan/{id}', [WargaDukunganController::class, 'show'])->whereNumber('id');
+        Route::post('/dukungan', [WargaDukunganController::class, 'store']);
+        Route::delete('/dukungan/{id}', [WargaDukunganController::class, 'destroy'])->whereNumber('id');
 
         Route::get('/notifikasi', [WargaNotifikasiController::class, 'index']);
         Route::patch('/notifikasi/read-all', [WargaNotifikasiController::class, 'markAllAsRead']);
