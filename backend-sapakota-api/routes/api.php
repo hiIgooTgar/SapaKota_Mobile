@@ -8,6 +8,7 @@ use App\Http\Controllers\API\Admin\LaporanController;
 use App\Http\Controllers\API\Admin\LampiranLaporanController;
 use App\Http\Controllers\API\Admin\NotifikasiController;
 use App\Http\Controllers\API\Admin\PengumumanController;
+use App\Http\Controllers\API\Admin\PenugasanLaporanController;
 
 use App\Http\Controllers\API\Main\ProfileController;
 use App\Http\Controllers\API\Main\WilayahController;
@@ -79,6 +80,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/lampiran-laporan', [LampiranLaporanController::class, 'store']);
         Route::match(['put', 'patch'], '/lampiran-laporan/{id}', [LampiranLaporanController::class, 'update'])->whereNumber('id');
 
+        Route::get('/penugasan-laporan', [PenugasanLaporanController::class, 'index']);
+        Route::get('/penugasan-laporan/{id}', [PenugasanLaporanController::class, 'show'])->whereNumber('id');
+        Route::match(['put', 'patch'], '/penugasan-laporan/{id}', [PenugasanLaporanController::class, 'update'])->whereNumber('id');
+
+
         Route::get('/notifikasi', [NotifikasiController::class, 'index']);
         Route::get('/notifikasi/{id}', [NotifikasiController::class, 'show'])->whereNumber('id');
         Route::match(['put', 'patch'], '/notifikasi/{id}', [NotifikasiController::class, 'update'])->whereNumber('id');
@@ -101,7 +107,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::delete('/lampiran-laporan/{id}', [LampiranLaporanController::class, 'destroy'])->whereNumber('id');
 
-         Route::post('/notifikasi', [NotifikasiController::class, 'store']);
+        Route::post('/penugasan-laporan', [PenugasanLaporanController::class, 'store']);
+        Route::delete('/penugasan-laporan/{id}', [PenugasanLaporanController::class, 'destroy'])->whereNumber('id');
+
+        Route::post('/notifikasi', [NotifikasiController::class, 'store']);
         Route::delete('/notifikasi/{id}', [NotifikasiController::class, 'destroy'])->whereNumber('id');
 
         Route::post('/pengumuman', [PengumumanController::class, 'store']);
