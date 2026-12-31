@@ -8,6 +8,7 @@ use App\Http\Controllers\API\Admin\KategoriLaporanController;
 use App\Http\Controllers\API\Admin\LaporanController;
 use App\Http\Controllers\API\Admin\LampiranLaporanController;
 use App\Http\Controllers\API\Admin\StatusLogController;
+use App\Http\Controllers\API\Admin\LampiranStatusLogController;
 use App\Http\Controllers\API\Admin\NotifikasiController;
 use App\Http\Controllers\API\Admin\PengumumanController;
 use App\Http\Controllers\API\Admin\PenugasanLaporanController;
@@ -92,6 +93,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/status-log', [StatusLogController::class, 'store']);
         Route::get('/status-log/{id}', [StatusLogController::class, 'show'])->whereNumber('id');
         Route::match(['put', 'patch'], '/status-log/{id}', [StatusLogController::class, 'update'])->whereNumber('id');
+
+        Route::get('/lampiran-status-log', [LampiranStatusLogController::class, 'index']);
+        Route::post('/lampiran-status-log', [LampiranStatusLogController::class, 'store']);
+        Route::get('/lampiran-status-log/{id}', [LampiranStatusLogController::class, 'show'])->whereNumber('id');
 
         Route::get('/notifikasi', [NotifikasiController::class, 'index']);
         Route::get('/notifikasi/{id}', [NotifikasiController::class, 'show'])->whereNumber('id');
