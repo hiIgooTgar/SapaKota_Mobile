@@ -12,6 +12,7 @@ use App\Http\Controllers\API\Admin\LampiranStatusLogController;
 use App\Http\Controllers\API\Admin\NotifikasiController;
 use App\Http\Controllers\API\Admin\PengumumanController;
 use App\Http\Controllers\API\Admin\PenugasanLaporanController;
+use App\Http\Controllers\API\Admin\DukunganController;
 
 use App\Http\Controllers\API\Main\ProfileController;
 use App\Http\Controllers\API\Main\WilayahController;
@@ -99,6 +100,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/lampiran-status-log', [LampiranStatusLogController::class, 'store']);
         Route::get('/lampiran-status-log/{id}', [LampiranStatusLogController::class, 'show'])->whereNumber('id');
 
+        Route::get('/dukungan', [DukunganController::class, 'index']);
+        Route::get('/dukungan/{id}', [DukunganController::class, 'show'])->whereNumber('id');
+
         Route::get('/notifikasi', [NotifikasiController::class, 'index']);
         Route::get('/notifikasi/{id}', [NotifikasiController::class, 'show'])->whereNumber('id');
         Route::match(['put', 'patch'], '/notifikasi/{id}', [NotifikasiController::class, 'update'])->whereNumber('id');
@@ -132,6 +136,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::match(['put', 'patch'], '/lampiran-status-log/{id}', [LampiranStatusLogController::class, 'update'])->whereNumber('id');
         Route::delete('/lampiran-status-log/{id}', [LampiranStatusLogController::class, 'destroy'])->whereNumber('id');
+
+        Route::post('/dukungan', [DukunganController::class, 'store']);
+        Route::delete('/dukungan/{id}', [DukunganController::class, 'destroy'])->whereNumber('id');
 
         Route::post('/notifikasi', [NotifikasiController::class, 'store']);
         Route::delete('/notifikasi/{id}', [NotifikasiController::class, 'destroy'])->whereNumber('id');
