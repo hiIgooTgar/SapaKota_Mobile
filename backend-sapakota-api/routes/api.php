@@ -22,6 +22,7 @@ use App\Http\Controllers\API\Warga\LampiranLaporanController as WargaLampiranLap
 use App\Http\Controllers\API\Warga\PenugasanLaporanController as WargaPenugasanLaporanController;
 use App\Http\Controllers\API\Warga\NotifikasiController as WargaNotifikasiController;
 use App\Http\Controllers\API\Warga\PengumumanController as WargaPengumumanController;
+use App\Http\Controllers\API\Warga\StatusLogController as WargaStatusLogController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -155,6 +156,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/penugasan-laporan', [WargaPenugasanLaporanController::class, 'index']);
         Route::get('/penugasan-laporan/{id}', [WargaPenugasanLaporanController::class, 'show'])->whereNumber('id');
+
+        Route::get('/status-log', [WargaStatusLogController::class, 'index']);
+        Route::get('/status-log/{id}', [WargaStatusLogController::class, 'show'])->whereNumber('id');
 
         Route::get('/notifikasi', [WargaNotifikasiController::class, 'index']);
         Route::patch('/notifikasi/read-all', [WargaNotifikasiController::class, 'markAllAsRead']);
