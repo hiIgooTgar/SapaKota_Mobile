@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\API\AuthController;
 
+use App\Http\Controllers\API\Admin\UserController;
 use App\Http\Controllers\API\Admin\InstansiController;
 use App\Http\Controllers\API\Admin\KategoriLaporanController;
 use App\Http\Controllers\API\Admin\LaporanController;
@@ -102,6 +103,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/kategori-laporan', [KategoriLaporanController::class, 'store']);
         Route::match(['put', 'patch'], '/kategori-laporan/{id}', [KategoriLaporanController::class, 'update'])->whereNumber('id');
         Route::delete('/kategori-laporan/{id}', [KategoriLaporanController::class, 'destroy'])->whereNumber('id');
+
+        Route::get('/users', [UserController::class, 'index']);
+        Route::post('/users', [UserController::class, 'store']);
+        Route::get('/users/{id}', [UserController::class, 'show'])->whereNumber('id');
+        Route::match(['put', 'patch'], '/users/{id}', [UserController::class, 'update'])->whereNumber('id');
+        Route::delete('/users/{id}', [UserController::class, 'destroy'])->whereNumber('id');
 
         Route::post('/reports', [LaporanController::class, 'store']);
         Route::delete('/reports/{id}', [LaporanController::class, 'destroy'])->whereNumber('id');
